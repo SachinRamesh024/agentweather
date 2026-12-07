@@ -94,7 +94,7 @@ def main():
     rain_rows = []
     for split_name, part in parts:
         y = part[RAIN].astype(int)
-        base = (part["precipitation_roll24h_mean"] > 0).astype(int)  # any rain in the last 24h
+        base = part["rain_last24h"].astype(int)
         rain_rows.append({"model": "naive_24h", "split": split_name, **clf_scores(y, base, base)})
     for name, clf in clfs.items():
         clf.fit(train[feats], ytrain)
