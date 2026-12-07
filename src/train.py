@@ -20,11 +20,21 @@ TARGETS = {
 }
 RAIN = "target_rain_next24h"
 
-
 def split(df):
+    df = df.sort_index()
     n = len(df)
     a, b = int(n * 0.70), int(n * 0.85)
-    return df.iloc[:a], df.iloc[a:b], df.iloc[b:]
+
+    gap = pd.Timedelta(hours=24)
+
+    train = df.iloc[:a]
+    val = df.iloc[a:b]
+    test = df.iloc[b:]
+
+    train = train[train.index + gap < val.index.min()]
+    val = val[val.index + gap < test.index.min()]
+
+    return train, val, test
 
 
 def reg_scores(y, p):
@@ -105,13 +115,17 @@ def main():
 
     print("\n===== BEST MODEL PER TARGET (chosen on validation RMSE) =====")
     for t in TARGETS:
-        v = res[(res.target == t) & (res.split == "validation") & (res.model != "naive_24h")]
+        v = res[(res.target == t) & (res.split == "validation")]
         best = v.loc[v.RMSE.idxmin(), "model"]
         te = res[(res.target == t) & (res.split == "test")].set_index("model")
         gain = (1 - te.loc[best, "RMSE"] / te.loc["naive_24h", "RMSE"]) * 100
         print(f"{t:34s} {best:13s} test R2 {te.loc[best, 'R2']:.3f}  "
               f"naive {te.loc['naive_24h', 'R2']:.3f}  (RMSE {gain:+.1f}% vs naive)")
 
+    print("\n===== VALIDATION SET RESULTS =====")
+    for t, g in res[res.split == "validation"].round(3).groupby("target", sort=False):
+        print("\n" + t)
+        print(g[["model", "RMSE", "MAE", "R2"]].to_string(index=False))
     print("\n===== RAIN IN NEXT 24H (test set) =====")
     print(f"share of rainy hours in test: {test[RAIN].mean() * 100:.2f}%")
     print(rain[rain.split == "test"].round(3)[["model", "F1", "Precision", "Recall", "ROC_AUC"]]
