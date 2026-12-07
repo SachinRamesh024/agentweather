@@ -9,3 +9,5 @@ tzdata==2026.6
 urllib3==2.8.0
 scikit-learn==1.9.1
 matplotlib==3.11.2
+pymongo==4.20.2
+python-dotenv==1.2.4
