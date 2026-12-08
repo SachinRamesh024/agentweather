@@ -9,6 +9,7 @@ from src.backfill import (
 )
 from src.features import build_features, RAW_COLUMNS
 from src.storage import connect, setup_indexes, save_rows, load_rows
+from src.openweather import fetch_secondary, fuse
 
 
 def fetch_range(url, variables, start, end):
@@ -79,18 +80,54 @@ def fetch_air(start, end):
     return pd.concat(frames).sort_index()
 
 
-def fetch_data(start, end):
-    print("Fetching weather data")
-    weather = fetch_weather(start, end)
+def collect_secondary(db):
+    collection = db.secondary_observations
+    collection.create_index("time", unique=True)
 
-    print("Fetching air quality data")
-    air = fetch_air(start, end)
+    incoming = fetch_secondary()
+
+    if not incoming.empty:
+        previous = load_rows(
+            collection,
+            start=incoming.index.min(),
+            end=incoming.index.max()
+        )
+
+        if not previous.empty:
+            incoming = incoming.combine_first(previous)
+
+        inserted, matched = save_rows(collection, incoming)
+
+        print(f"Secondary rows inserted: {inserted}")
+        print(f"Secondary rows matched: {matched}")
+    else:
+        print("No new secondary readings")
+
+def fetch_data(start, end):
+    index = pd.date_range(start, end, freq="h", name="time")
+
+    try:
+        print("Fetching weather data")
+        weather = fetch_weather(start, end)
+    except Exception as e:
+        print(f"Weather fetch failed: {type(e).__name__}")
+        weather = pd.DataFrame(
+            index=index, columns=WEATHER_VARS, dtype=float
+        )
+
+    try:
+        print("Fetching air quality data")
+        air = fetch_air(start, end)
+    except Exception as e:
+        print(f"Air quality fetch failed: {type(e).__name__}")
+        air = pd.DataFrame(
+            index=index, columns=AIR_VARS, dtype=float
+        )
 
     raw = weather.join(air, how="outer")
     raw = raw[~raw.index.duplicated(keep="last")]
 
-    index = pd.date_range(start, end, freq="h", name="time")
-    return raw.reindex(index)[RAW_COLUMNS]
+    return raw.reindex(index=index, columns=RAW_COLUMNS)
 
 
 def run(start=None, end=None):
@@ -114,7 +151,7 @@ def run(start=None, end=None):
         if start:
             start = pd.to_datetime(start, utc=True).floor("h")
         elif not existing.empty:
-            start = existing.index.max() - pd.Timedelta(hours=6)
+            start = existing.index.max() - pd.Timedelta(hours=48)
         else:
             start = pd.Timestamp("2025-01-01", tz="UTC")
 
@@ -123,14 +160,50 @@ def run(start=None, end=None):
 
         print(f"Fetching: {start} -> {end}")
 
-        incoming = fetch_data(start, end)
+        collect_secondary(db)
 
-        if incoming.dropna(how="all").empty:
-            raise RuntimeError("No valid data received")
+        incoming = fetch_data(start, end)
 
         if not existing.empty:
             previous = existing.reindex(incoming.index)
             incoming = previous.combine_first(incoming)
+
+        secondary = load_rows(
+            db.secondary_observations,
+            start=start,
+            end=end
+        )
+
+        incoming, replaced = fuse(incoming, secondary)
+
+        if end not in incoming.index:
+            raise RuntimeError("Latest hour is missing")
+
+        missing = incoming.loc[end].isna().sum()
+
+        print(f"Missing values in latest hour: {missing}")
+
+        if incoming.loc[end].isna().all():
+            raise RuntimeError("No data available for latest hour")
+
+        print(f"Values filled by OpenWeather: {replaced.sum().sum()}")
+
+        if incoming.dropna(how="all").empty:
+            raise RuntimeError("No valid data received")
+
+        db.source_usage.create_index("time", unique=True)
+
+        for stamp, row in replaced.iterrows():
+            columns = row.index[row].tolist()
+
+            if columns:
+                db.source_usage.update_one(
+                    {"time": stamp.to_pydatetime()},
+                    {"$addToSet": {
+                        "openweather_fields": {"$each": columns}
+                    }},
+                    upsert=True
+                )
 
         inserted, matched = save_rows(
             db.raw_observations, incoming
