@@ -2,7 +2,7 @@ name: Hourly ingestion
 
 on:
   schedule:
-    - cron: '15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,9 +33,9 @@ jobs:
       - name: Run ingestion tests
         run: python -m src.test_ingest
 
-      - name: Run ingestion
+      - name: Run hourly pipeline
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           MONGODB_DB: agentweather
           OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
-        run: python -m src.ingest
+        run: python -m src.hourly_pipeline
