@@ -1,0 +1,288 @@
+{
+  "run_id": "20261209T105334802811Z",
+  "dataset": {
+    "total_rows": 16976,
+    "complete_rows": 16904,
+    "feature_count": 78,
+    "target_count": 9,
+    "train_rows": 11808,
+    "validation_rows": 2512,
+    "test_rows": 2536,
+    "excluded_boundary_rows": 48,
+    "data_start": "2025-01-01T00:00:00+00:00",
+    "data_end": "2026-12-09T07:00:00+00:00",
+    "latest_complete": "2026-12-08T07:00:00+00:00",
+    "rain_share_train": 0.055640243902439025,
+    "rain_share_validation": 0.05652866242038217,
+    "rain_share_test": 0.03667192429022082
+  },
+  "features": [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "precipitation",
+    "wind_speed_10m",
+    "surface_pressure",
+    "us_aqi",
+    "pm10",
+    "pm2_5",
+    "carbon_monoxide",
+    "nitrogen_dioxide",
+    "sulphur_dioxide",
+    "ozone",
+    "uv_index",
+    "wind_dir_sin",
+    "wind_dir_cos",
+    "hour",
+    "day_of_week",
+    "month",
+    "hour_sin",
+    "hour_cos",
+    "month_sin",
+    "month_cos",
+    "us_aqi_lag1h",
+    "us_aqi_lag3h",
+    "us_aqi_lag6h",
+    "us_aqi_lag12h",
+    "us_aqi_lag24h",
+    "us_aqi_roll6h_mean",
+    "us_aqi_roll24h_mean",
+    "temperature_2m_lag1h",
+    "temperature_2m_lag3h",
+    "temperature_2m_lag6h",
+    "temperature_2m_lag12h",
+    "temperature_2m_lag24h",
+    "temperature_2m_roll6h_mean",
+    "temperature_2m_roll24h_mean",
+    "relative_humidity_2m_lag1h",
+    "relative_humidity_2m_lag3h",
+    "relative_humidity_2m_lag6h",
+    "relative_humidity_2m_lag12h",
+    "relative_humidity_2m_lag24h",
+    "relative_humidity_2m_roll6h_mean",
+    "relative_humidity_2m_roll24h_mean",
+    "wind_speed_10m_lag1h",
+    "wind_speed_10m_lag3h",
+    "wind_speed_10m_lag6h",
+    "wind_speed_10m_lag12h",
+    "wind_speed_10m_lag24h",
+    "wind_speed_10m_roll6h_mean",
+    "wind_speed_10m_roll24h_mean",
+    "uv_index_lag1h",
+    "uv_index_lag3h",
+    "uv_index_lag6h",
+    "uv_index_lag12h",
+    "uv_index_lag24h",
+    "uv_index_roll6h_mean",
+    "uv_index_roll24h_mean",
+    "precipitation_lag1h",
+    "precipitation_lag3h",
+    "precipitation_lag6h",
+    "precipitation_lag12h",
+    "precipitation_lag24h",
+    "precipitation_roll6h_mean",
+    "precipitation_roll24h_mean",
+    "us_aqi_lag48h",
+    "us_aqi_roll24h_std",
+    "wind_speed_roll24h_std",
+    "pm2_5_roll24h_mean",
+    "us_aqi_change1h",
+    "us_aqi_change3h",
+    "temperature_2m_change1h",
+    "temperature_2m_change3h",
+    "relative_humidity_2m_change1h",
+    "relative_humidity_2m_change3h",
+    "surface_pressure_change1h",
+    "surface_pressure_change3h",
+    "heat_humidity",
+    "rain_last24h"
+  ],
+  "evaluation_rows": {
+    "train": 11785,
+    "validation": 2512,
+    "test": 2536
+  },
+  "dependencies": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "prophet": "1.5.0",
+    "torch": "2.15.0+cpu"
+  },
+  "selected_models": [
+    {
+      "target": "target_us_aqi_24h",
+      "family": "RandomForest",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 8.558511189605401,
+          "MAE": 6.215722614148173,
+          "R2": 0.4059335024009757
+        },
+        "test": {
+          "RMSE": 11.982013519981427,
+          "MAE": 8.632681457528465,
+          "R2": 0.6997069180594351
+        }
+      },
+      "artifact": "target_us_aqi_24h.bin",
+      "size_bytes": 9947502
+    },
+    {
+      "target": "target_temperature_2m_24h",
+      "family": "RandomForest",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 1.1555993160970979,
+          "MAE": 0.7484444708737849,
+          "R2": 0.9198592669609604
+        },
+        "test": {
+          "RMSE": 1.0949445933538573,
+          "MAE": 0.8005180816497737,
+          "R2": 0.9571889404269722
+        }
+      },
+      "artifact": "target_temperature_2m_24h.bin",
+      "size_bytes": 10734332
+    },
+    {
+      "target": "target_relative_humidity_2m_24h",
+      "family": "RandomForest",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 6.316581447672838,
+          "MAE": 4.066738490433105,
+          "R2": 0.8630427534607881
+        },
+        "test": {
+          "RMSE": 9.125929910868166,
+          "MAE": 6.575563607361059,
+          "R2": 0.8279984662302163
+        }
+      },
+      "artifact": "target_relative_humidity_2m_24h.bin",
+      "size_bytes": 9937679
+    },
+    {
+      "target": "target_wind_speed_10m_24h",
+      "family": "Ridge",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 3.4781858788053044,
+          "MAE": 2.7622818432642564,
+          "R2": 0.2964698998262677
+        },
+        "test": {
+          "RMSE": 3.3294104361219348,
+          "MAE": 2.716124622670639,
+          "R2": 0.6315933567133809
+        }
+      },
+      "artifact": "target_wind_speed_10m_24h.bin",
+      "size_bytes": 3694
+    },
+    {
+      "target": "target_uv_index_24h",
+      "family": "Ridge",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 0.6870144748951482,
+          "MAE": 0.31893384762738075,
+          "R2": 0.9503133638232253
+        },
+        "test": {
+          "RMSE": 0.33067678216147506,
+          "MAE": 0.15732231844744587,
+          "R2": 0.9818939064722669
+        }
+      },
+      "artifact": "target_uv_index_24h.bin",
+      "size_bytes": 3692
+    },
+    {
+      "target": "target_precipitation_24h",
+      "family": "LSTM",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 0.12501761953057278,
+          "MAE": 0.021712376411921187,
+          "R2": -0.009733358574866235
+        },
+        "test": {
+          "RMSE": 0.04091087397750678,
+          "MAE": 0.006661840056932946,
+          "R2": -0.039460225644340596
+        }
+      },
+      "artifact": "target_precipitation_24h.bin",
+      "size_bytes": 95789
+    },
+    {
+      "target": "target_wind_dir_sin_24h",
+      "family": "RandomForest",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 0.17666275660799136,
+          "MAE": 0.11777644012803498,
+          "R2": -0.17016265155105637
+        },
+        "test": {
+          "RMSE": 0.3951244946700068,
+          "MAE": 0.28611744430908564,
+          "R2": 0.3267949768247078
+        }
+      },
+      "artifact": "target_wind_dir_sin_24h.bin",
+      "size_bytes": 12371133
+    },
+    {
+      "target": "target_wind_dir_cos_24h",
+      "family": "RandomForest",
+      "threshold": 0.5,
+      "metrics": {
+        "validation": {
+          "RMSE": 0.1752306872444713,
+          "MAE": 0.10852980804515316,
+          "R2": -0.06177887619779088
+        },
+        "test": {
+          "RMSE": 0.517890583176667,
+          "MAE": 0.40711323375552233,
+          "R2": 0.4731083501372646
+        }
+      },
+      "artifact": "target_wind_dir_cos_24h.bin",
+      "size_bytes": 12391457
+    },
+    {
+      "target": "target_rain_next24h",
+      "family": "LSTM",
+      "threshold": 0.23,
+      "metrics": {
+        "validation": {
+          "F1": 0.5672727272727273,
+          "Precision": 0.5864661654135338,
+          "Recall": 0.5492957746478874,
+          "ROC_AUC": 0.8335205324775657
+        },
+        "test": {
+          "F1": 0.512,
+          "Precision": 1.0,
+          "Recall": 0.34408602150537637,
+          "ROC_AUC": 0.8832081127117637
+        }
+      },
+      "artifact": "target_rain_next24h.bin",
+      "size_bytes": 95788
+    }
+  ],
+  "total_artifact_bytes": 55581066
+}

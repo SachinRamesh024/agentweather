@@ -52,21 +52,27 @@ class WeatherDataset(Dataset):
 
 
 class WeatherLSTM(nn.Module):
-    def __init__(self, input_size):
+    def __init__(
+        self,
+        input_size,
+        hidden_size=HIDDEN_SIZE,
+        layers=LAYERS,
+        dropout=DROPOUT
+    ):
         super().__init__()
 
         self.lstm = nn.LSTM(
             input_size=input_size,
-            hidden_size=HIDDEN_SIZE,
-            num_layers=LAYERS,
-            dropout=DROPOUT,
+            hidden_size=hidden_size,
+            num_layers=layers,
+            dropout=dropout if layers > 1 else 0,
             batch_first=True
         )
 
         self.shared = nn.Sequential(
-            nn.Linear(HIDDEN_SIZE, 32),
+            nn.Linear(hidden_size, 32),
             nn.ReLU(),
-            nn.Dropout(DROPOUT)
+            nn.Dropout(dropout)
         )
 
         self.regression = nn.Linear(32, len(TARGETS))
