@@ -4,7 +4,7 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-from src.backfill import LAT, LON
+from src.data_fetching.backfill import LAT, LON
 
 load_dotenv()
 

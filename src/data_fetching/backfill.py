@@ -94,7 +94,7 @@ def fetch_air():
 
 
 def main():
-    from src.ingest import run
+    from src.pipelines.ingest import run
 
     run(start=START.isoformat())
 

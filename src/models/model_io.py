@@ -4,7 +4,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.train import TARGETS, RAIN
+from src.models.train import TARGETS, RAIN
 
 
 SCHEMA_VERSION = 1
@@ -107,7 +107,7 @@ def unpack_model(payload):
     elif family == "LSTM":
         import torch
 
-        from src.deep_learning import WeatherLSTM
+        from src.models.deep_learning import WeatherLSTM
 
         if artifact["regression_targets"] != list(TARGETS):
             raise ValueError("LSTM target schema mismatch")
@@ -295,7 +295,7 @@ def predict_artifact(artifact, raw, timestamps):
             values = model.predict(x)
 
     elif family == "Prophet":
-        from src.statistical import predict
+        from src.models.statistical import predict
 
         values = predict(
             artifact["model"],

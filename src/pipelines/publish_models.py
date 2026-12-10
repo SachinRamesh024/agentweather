@@ -5,18 +5,18 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.storage import connect
-from src.training_data import load_training_data
-from src.train import TARGETS, RAIN, reg_scores, clf_scores
-from src.registry import ModelRegistry, STORAGE_BUDGET
+from src.database.storage import connect
+from src.models.training_data import load_training_data
+from src.models.train import TARGETS, RAIN, reg_scores, clf_scores
+from src.database.registry import ModelRegistry, STORAGE_BUDGET
 
-from src.model_io import (
+from src.models.model_io import (
     pack_model,
     unpack_model,
     predict_artifact
 )
 
-from src.registry_lock import (
+from src.database.registry_lock import (
     acquire_registry_lock,
     release_registry_lock
 )

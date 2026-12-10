@@ -2,9 +2,9 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from src.ingest import fetch_data
-from src.backfill import WEATHER_VARS, AIR_VARS
-from src.openweather import fuse, fetch_secondary
+from src.pipelines.ingest import fetch_data
+from src.data_fetching.backfill import WEATHER_VARS, AIR_VARS
+from src.data_fetching.openweather import fuse, fetch_secondary
 
 
 def test_primary_failure():
@@ -24,9 +24,9 @@ def test_primary_failure():
         50.0, index=index, columns=AIR_VARS
     )
 
-    with patch("src.ingest.fetch_weather",
+    with patch("src.pipelines.ingest.fetch_weather",
                side_effect=RuntimeError("API unavailable")):
-        with patch("src.ingest.fetch_air", return_value=air):
+        with patch("src.pipelines.ingest.fetch_air", return_value=air):
             result = fetch_data(index[0], index[-1])
 
     assert result[WEATHER_VARS].isna().all().all()
@@ -42,8 +42,8 @@ def test_primary_failure():
 
     print("Weather API failure and fallback: passed")
 
-    with patch("src.ingest.fetch_weather", return_value=weather):
-        with patch("src.ingest.fetch_air",
+    with patch("src.pipelines.ingest.fetch_weather", return_value=weather):
+        with patch("src.pipelines.ingest.fetch_air",
                    side_effect=RuntimeError("API unavailable")):
             result = fetch_data(index[0], index[-1])
 
@@ -54,9 +54,9 @@ def test_primary_failure():
 
 
 def test_secondary_failure():
-    with patch("src.openweather.fetch_weather",
+    with patch("src.data_fetching.openweather.fetch_weather",
                side_effect=RuntimeError("API unavailable")):
-        with patch("src.openweather.fetch_air",
+        with patch("src.data_fetching.openweather.fetch_air",
                    side_effect=RuntimeError("API unavailable")):
             result = fetch_secondary()
 

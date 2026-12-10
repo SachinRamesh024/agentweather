@@ -9,11 +9,11 @@ from sklearn.ensemble import (
 from sklearn.linear_model import Ridge, LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-from src.train import TARGETS, RAIN
-from src.deep_learning import WeatherLSTM
-from src.statistical import fit_model, predict
+from src.models.train import TARGETS, RAIN
+from src.models.deep_learning import WeatherLSTM
+from src.models.statistical import fit_model, predict
 
-from src.model_io import (
+from src.models.model_io import (
     pack_model,
     unpack_model,
     predict_artifact

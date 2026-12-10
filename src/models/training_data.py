@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from src.storage import connect, load_rows
-from src.train import TARGETS, RAIN, split
+from src.database.storage import connect, load_rows
+from src.models.train import TARGETS, RAIN, split
 
 
 def get_feature_columns(df):

@@ -5,8 +5,8 @@ import joblib
 import numpy as np
 from sklearn.linear_model import Ridge
 
-from src.storage import connect
-from src.registry import ModelRegistry
+from src.database.storage import connect
+from src.database.registry import ModelRegistry
 
 
 def serialize(model):

@@ -1,6 +1,6 @@
-from src.storage import connect
+from src.database.storage import connect
 
-from src.registry_lock import (
+from src.database.registry_lock import (
     acquire_registry_lock,
     release_registry_lock,
     LOCK_ID

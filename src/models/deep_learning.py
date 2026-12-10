@@ -9,7 +9,7 @@ from torch import nn
 from torch.utils.data import Dataset, DataLoader
 from sklearn.preprocessing import StandardScaler
 
-from src.train import TARGETS, RAIN, split, reg_scores, clf_scores
+from src.models.train import TARGETS, RAIN, split, reg_scores, clf_scores
 
 
 SEED = 42

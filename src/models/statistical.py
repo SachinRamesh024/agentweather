@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from prophet import Prophet
 
-from src.train import TARGETS, split, reg_scores
+from src.models.train import TARGETS, split, reg_scores
 
 
 def prepare(part, current, target=None):

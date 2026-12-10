@@ -3,10 +3,10 @@ from datetime import timedelta
 import numpy as np
 import pandas as pd
 
-from src.storage import connect, load_rows
-from src.registry import ModelRegistry
-from src.train import TARGETS, RAIN
-from src.model_io import unpack_model, predict_artifact
+from src.database.storage import connect, load_rows
+from src.database.registry import ModelRegistry
+from src.models.train import TARGETS, RAIN
+from src.models.model_io import unpack_model, predict_artifact
 
 
 def main():

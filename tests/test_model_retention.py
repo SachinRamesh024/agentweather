@@ -3,8 +3,8 @@ from unittest.mock import MagicMock
 
 from bson import ObjectId
 
-from src.train import TARGETS, RAIN
-from src.model_retention import cleanup
+from src.models.train import TARGETS, RAIN
+from src.database.model_retention import cleanup
 
 
 def make_document(target, version, age, recognized=True):

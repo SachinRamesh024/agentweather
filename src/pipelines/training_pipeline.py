@@ -16,11 +16,11 @@ from sklearn.preprocessing import StandardScaler
 
 from torch.utils.data import DataLoader
 
-from src.storage import connect
-from src.training_data import prepare_training_data
-from src.train import TARGETS, RAIN, reg_scores, clf_scores
-from src.statistical import fit_model
-from src.deep_learning import (
+from src.database.storage import connect
+from src.models.training_data import prepare_training_data
+from src.models.train import TARGETS, RAIN, reg_scores, clf_scores
+from src.models.statistical import fit_model
+from src.models.deep_learning import (
     WeatherDataset,
     WeatherLSTM,
     train_model,
@@ -29,7 +29,7 @@ from src.deep_learning import (
     BATCH_SIZE,
     EPOCHS
 )
-from src.model_io import (
+from src.models.model_io import (
     pack_model,
     unpack_model,
     predict_artifact

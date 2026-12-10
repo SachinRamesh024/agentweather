@@ -1,11 +1,11 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 
-from src.storage import connect
-from src.registry import ModelRegistry
-from src.train import TARGETS, RAIN
+from src.database.storage import connect
+from src.database.registry import ModelRegistry
+from src.models.train import TARGETS, RAIN
 
-from src.registry_lock import (
+from src.database.registry_lock import (
     acquire_registry_lock,
     release_registry_lock
 )

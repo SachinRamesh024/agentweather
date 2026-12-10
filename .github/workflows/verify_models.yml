@@ -31,10 +31,10 @@ jobs:
         run: python -m pip check
 
       - name: Run model serialization tests
-        run: python -u -m src.test_model_io
+        run: python -u -m tests.test_model_io
 
       - name: Verify active model inference
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           MONGODB_DB: agentweather
-        run: python -u -m src.verify_active_models
+        run: python -u -m src.pipelines.verify_active_models

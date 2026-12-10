@@ -46,13 +46,13 @@ jobs:
         run: python -m pip check
 
       - name: Run model tests
-        run: python -m src.test_model_io
+        run: python -m tests.test_model_io
 
       - name: Run promotion tests
-        run: python -m src.test_fresh_promotion
+        run: python -m tests.test_fresh_promotion
 
       - name: Train candidate models
-        run: python -u -m src.training_pipeline
+        run: python -u -m src.pipelines.training_pipeline
 
       - name: Locate training results
         id: candidates
@@ -73,18 +73,18 @@ jobs:
 
       - name: Check model promotion
         run: |
-          python -u -m src.publish_models \
+          python -u -m src.pipelines.publish_models \
             "${{ steps.candidates.outputs.folder }}"
 
       - name: Apply eligible model promotions
         if: ${{ inputs.apply == true }}
         run: |
-          python -u -m src.publish_models \
+          python -u -m src.pipelines.publish_models \
             "${{ steps.candidates.outputs.folder }}" \
             --apply
 
       - name: Verify active models
-        run: python -u -m src.verify_active_models
+        run: python -u -m src.pipelines.verify_active_models
 
       - name: Save evaluation reports
         if: ${{ always() }}

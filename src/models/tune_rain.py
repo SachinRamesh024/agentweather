@@ -6,7 +6,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.train import RAIN, split, clf_scores
+from src.models.train import RAIN, split, clf_scores
 
 
 FILES = {

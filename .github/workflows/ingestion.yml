@@ -31,11 +31,11 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Run ingestion tests
-        run: python -m src.test_ingest
+        run: python -m tests.test_ingest
 
       - name: Run hourly pipeline
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           MONGODB_DB: agentweather
           OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
-        run: python -m src.hourly_pipeline
+        run: python -m src.pipelines.hourly_pipeline

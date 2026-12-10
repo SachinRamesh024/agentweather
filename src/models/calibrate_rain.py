@@ -8,12 +8,12 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, log_loss
 
-from src.storage import connect
-from src.registry import ModelRegistry
-from src.training_data import load_training_data
-from src.train import RAIN
-from src.model_io import unpack_model, predict_artifact
-from src.publish_models import read_timestamps
+from src.database.storage import connect
+from src.database.registry import ModelRegistry
+from src.models.training_data import load_training_data
+from src.models.train import RAIN
+from src.models.model_io import unpack_model, predict_artifact
+from src.pipelines.publish_models import read_timestamps
 
 
 EPSILON = 1e-6
