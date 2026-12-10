@@ -22,6 +22,10 @@ from src.registry_lock import (
 )
 
 
+MIN_FRESH_ROWS = 168
+MIN_RAIN_CLASS_ROWS = 10
+
+
 def evaluate(artifact, raw, stamps):
     target = artifact["target"]
 
@@ -85,9 +89,47 @@ def read_timestamps(folder, split_name):
     return stamps
 
 
+def fresh_promotion_timestamps(
+    raw, test, previous_data_end, target
+):
+    cutoff = pd.Timestamp(previous_data_end)
+
+    fresh = test[test > cutoff]
+
+    if len(fresh) < MIN_FRESH_ROWS:
+        return None
+
+    actual = raw.loc[fresh, target]
+
+    if actual.isna().any():
+        raise ValueError(
+            "Missing fresh evaluation targets"
+        )
+
+    if target == RAIN:
+        positives = int((actual == 1).sum())
+        negatives = int((actual == 0).sum())
+
+        if (
+            positives < MIN_RAIN_CLASS_ROWS
+            or negatives < MIN_RAIN_CLASS_ROWS
+        ):
+            return None
+
+    return fresh
+
+
 def prepare_publication(registry, raw, folder, manifest):
     validation = read_timestamps(folder, "validation")
     test = read_timestamps(folder, "test")
+
+    if (
+        validation.max() + pd.Timedelta(hours=24)
+        >= test.min()
+    ):
+        raise ValueError(
+            "Validation and test periods overlap"
+        )
 
     expected = set(TARGETS) | {RAIN}
     items = manifest["selected_models"]
@@ -189,6 +231,11 @@ def prepare_publication(registry, raw, folder, manifest):
         expected_version = None
         active_scores = None
 
+        fresh = None
+        fresh_candidate_scores = None
+        fresh_active_scores = None
+        fresh_baseline_scores = None
+
         if active is not None:
             expected_version = active["version"]
 
@@ -197,6 +244,24 @@ def prepare_publication(registry, raw, folder, manifest):
             )
 
             details = active_metadata["details"]
+
+            fresh = fresh_promotion_timestamps(
+                raw,
+                test,
+                details["dataset"]["data_end"],
+                target
+            )
+
+            if fresh is None:
+                print(
+                    "Decision: retain active model | "
+                    "Insufficient fresh evaluation data"
+                )
+                continue
+
+            print(
+                f"Fresh evaluation rows: {len(fresh)}"
+            )
 
             previous_start = pd.Timestamp(
                 details["validation_start"]
@@ -236,6 +301,54 @@ def prepare_publication(registry, raw, folder, manifest):
                 print("Decision: retain active model")
                 continue
 
+            fresh_candidate_scores = evaluate(
+                artifact, raw, fresh
+            )
+
+            fresh_active_scores = evaluate(
+                active_artifact, raw, fresh
+            )
+
+            fresh_baseline_scores = evaluate(
+                baseline, raw, fresh
+            )
+
+            print(
+                f"Fresh candidate: {metric}="
+                f"{fresh_candidate_scores[metric]:.4f}"
+            )
+
+            print(
+                f"Fresh active: {metric}="
+                f"{fresh_active_scores[metric]:.4f}"
+            )
+
+            print(
+                f"Fresh baseline: {metric}="
+                f"{fresh_baseline_scores[metric]:.4f}"
+            )
+
+            if not (
+                better(
+                    target,
+                    fresh_candidate_scores,
+                    fresh_active_scores
+                )
+                and (
+                    artifact["family"] == "naive_24h"
+                    or better(
+                        target,
+                        fresh_candidate_scores,
+                        fresh_baseline_scores
+                    )
+                )
+            ):
+                print(
+                    "Decision: retain active model | "
+                    "Fresh evaluation requirement not met"
+                )
+                continue
+
         test_scores = evaluate(
             artifact,
             raw,
@@ -256,7 +369,21 @@ def prepare_publication(registry, raw, folder, manifest):
             "validation_start": validation.min().isoformat(),
             "validation_end": validation.max().isoformat(),
             "validation_rows": len(validation),
-            "test_rows": len(test)
+            "test_rows": len(test),
+            "fresh_validation": fresh_candidate_scores,
+            "fresh_active_validation": fresh_active_scores,
+            "fresh_baseline_validation": fresh_baseline_scores,
+            "fresh_validation_rows": (
+                len(fresh) if fresh is not None else 0
+            ),
+            "fresh_validation_start": (
+                fresh.min().isoformat()
+                if fresh is not None else None
+            ),
+            "fresh_validation_end": (
+                fresh.max().isoformat()
+                if fresh is not None else None
+            )
         }
 
         plans.append({
