@@ -1,0 +1,40 @@
+name: Verify cloud model inference
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-training.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-training.txt
+
+      - name: Check dependency compatibility
+        run: python -m pip check
+
+      - name: Run model serialization tests
+        run: python -u -m src.test_model_io
+
+      - name: Verify active model inference
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DB: agentweather
+        run: python -u -m src.verify_active_models
