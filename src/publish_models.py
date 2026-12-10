@@ -16,6 +16,11 @@ from src.model_io import (
     predict_artifact
 )
 
+from src.registry_lock import (
+    acquire_registry_lock,
+    release_registry_lock
+)
+
 
 def evaluate(artifact, raw, stamps):
     target = artifact["target"]
@@ -288,8 +293,12 @@ def main():
     )
 
     client, db = connect()
+    lock_owner = None
 
     try:
+        if args.apply:
+            lock_owner = acquire_registry_lock(db)
+
         registry = ModelRegistry(db)
 
         print("Loading evaluation data", flush=True)
@@ -370,7 +379,12 @@ def main():
         print("Model publication completed successfully")
 
     finally:
-        client.close()
+        try:
+            if lock_owner is not None:
+                release_registry_lock(db, lock_owner)
+
+        finally:
+            client.close()
 
 
 if __name__ == "__main__":

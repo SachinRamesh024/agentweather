@@ -133,6 +133,7 @@ class ModelRegistry:
 
         record = {
             "version": version,
+            "previous_version": expected_version,
             "family": metadata["family"],
             "promoted_at": utc_now()
         }
