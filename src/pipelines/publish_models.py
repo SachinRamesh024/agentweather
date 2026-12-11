@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.agents.drift_snapshot import validate_snapshot, persist_snapshot
 from src.database.storage import connect
 from src.models.training_data import load_training_data
 from src.models.train import TARGETS, RAIN, reg_scores, clf_scores
@@ -360,6 +361,7 @@ def prepare_publication(registry, raw, folder, manifest):
             "dataset": manifest["dataset"],
             "dependencies": manifest["dependencies"],
             "features": artifact["features"],
+            "reference_features": manifest["features"],
             "threshold": artifact["threshold"],
             "selection_metric": metric,
             "validation": candidate_scores,
@@ -465,10 +467,23 @@ def main():
                 "Publication exceeds storage budget"
             )
 
+        reference = None
+
+        if plans or "drift_reference" in manifest:
+            reference = validate_snapshot(
+                manifest,
+                read_timestamps(folder, "validation"),
+                read_timestamps(folder, "test")
+            )
+            print("Training reference validated:", reference["_id"])
+
         if not args.apply:
             print("\nDry run completed successfully")
             print("No model artifacts were published")
             return
+
+        if plans:
+            persist_snapshot(db, reference)
 
         for plan in plans:
             version = registry.register(

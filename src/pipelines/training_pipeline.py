@@ -16,6 +16,7 @@ from sklearn.preprocessing import StandardScaler
 
 from torch.utils.data import DataLoader
 
+from src.agents.drift_snapshot import capture_snapshot
 from src.database.storage import connect
 from src.models.training_data import prepare_training_data
 from src.models.train import TARGETS, RAIN, reg_scores, clf_scores
@@ -578,6 +579,10 @@ def main():
         "selected_models": selected,
         "total_artifact_bytes": total_bytes
     }
+
+    manifest["drift_reference"] = capture_snapshot(
+        run_id, data["metadata"], features, frames
+    )
 
     (folder / "manifest.json").write_text(
         json.dumps(manifest, indent=2, allow_nan=False),

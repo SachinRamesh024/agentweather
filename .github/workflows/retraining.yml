@@ -51,6 +51,9 @@ jobs:
       - name: Run promotion tests
         run: python -m tests.test_fresh_promotion
 
+      - name: Run drift reference tests
+        run: python -m unittest tests.test_drift_metrics tests.test_drift_reference tests.test_drift_snapshot
+
       - name: Train candidate models
         run: python -u -m src.pipelines.training_pipeline
 
