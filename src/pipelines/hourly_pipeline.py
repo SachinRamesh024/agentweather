@@ -113,7 +113,8 @@ def main(force=False):
         ):
             print("This hour is already processed.")
             print("Skipping duplicate ingestion.")
-            return
+            check_latest_data(db, hour)
+            return hour
 
         started = utc_now()
 
@@ -136,7 +137,7 @@ def main(force=False):
         try:
             print("Starting hourly ingestion", flush=True)
 
-            run()
+            run(end=hour)
 
             check_latest_data(db, hour)
 
@@ -158,6 +159,7 @@ def main(force=False):
             print("Latest observation verified")
             print("All 78 input features available")
             print("Hourly pipeline completed successfully")
+            return hour
 
         except Exception as exc:
             finished = utc_now()

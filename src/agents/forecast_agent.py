@@ -75,10 +75,21 @@ def build_summary(predictions, rain_threshold):
     }
 
 
-def generate_forecast(db, save=True):
+def generate_forecast(db, save=True, observation_time=None):
     started = perf_counter()
 
-    observation_time = completed_hour()
+    if observation_time is None:
+        observation_time = completed_hour()
+    else:
+        if observation_time.utcoffset() is None:
+            raise ValueError("Observation time must be timezone-aware")
+        observation_time = observation_time.astimezone(timezone.utc)
+        if observation_time != observation_time.replace(
+            minute=0, second=0, microsecond=0
+        ):
+            raise ValueError("Observation time must be an exact UTC hour")
+        if observation_time > completed_hour():
+            raise ValueError("Observation hour is not completed")
 
     forecast_time = observation_time + timedelta(
         hours=HORIZON
