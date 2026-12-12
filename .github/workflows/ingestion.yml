@@ -86,3 +86,13 @@ jobs:
         run: |
           python -m tests.test_xai_pending
           python -u -m src.explainability.run_pending --apply
+
+      - name: Apply forecast input snapshot retention
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DB: agentweather
+        run: |
+          python -m tests.test_snapshot_retention
+          python -u -m src.explainability.snapshot_retention --apply

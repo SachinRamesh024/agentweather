@@ -31,6 +31,8 @@ def capture_history(raw, features, observation_time):
 def restore_history(forecast):
     snapshot = forecast.get("input_history")
     if snapshot is None:
+        if forecast.get("input_history_retention"):
+            raise ValueError("Original input history removed by retention policy")
         raise ValueError("Forecast predates exact input history capture")
     if snapshot["version"] != SNAPSHOT_VERSION or snapshot["encoding"] != "zlib_float64_le":
         raise ValueError("Unsupported input snapshot")
