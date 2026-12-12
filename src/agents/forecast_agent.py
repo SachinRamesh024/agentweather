@@ -12,6 +12,7 @@ from src.database.registry import ModelRegistry
 from src.models.train import TARGETS, RAIN
 from src.models.model_io import unpack_model, predict_artifact
 from src.models.training_data import get_feature_columns
+from src.explainability.snapshot import capture_history
 
 
 HORIZON = 24
@@ -270,6 +271,7 @@ def generate_forecast(db, save=True, observation_time=None):
             name: float(current[name])
             for name in features
         },
+        "input_history": capture_history(raw, features, observation_time),
         "predictions": predictions,
         "baseline_predictions": baseline_predictions,
         "model_versions": model_versions,
