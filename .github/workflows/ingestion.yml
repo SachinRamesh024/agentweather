@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   actions: write
+  issues: write
 
 concurrency:
   group: hourly-ingestion
@@ -57,6 +58,17 @@ jobs:
           GROQ_MODEL: openai/gpt-oss-20b
           GITHUB_TOKEN: ${{ github.token }}
         run: python -u -m src.agents.agent_graph --apply --dispatch
+
+      - name: Deliver persistent drift notification
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DB: agentweather
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m tests.test_drift_notify
+          python -u -m src.agents.drift_notify --apply
 
       - name: Check for pending forecast explanations
         id: xai_pending
